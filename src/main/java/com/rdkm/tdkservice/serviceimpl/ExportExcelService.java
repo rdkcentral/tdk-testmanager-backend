@@ -193,7 +193,8 @@ public class ExportExcelService implements IExportExcelService {
 			Module module = moduleRepository.findByName(moduleName);
 
 			if (module.getName().equalsIgnoreCase("rdkservices")
-					|| module.getName().equalsIgnoreCase("vendor_test_suite")) {
+					|| module.getName().equalsIgnoreCase("vendor_test_suite")
+					|| module.getName().equalsIgnoreCase("rdkv_firebolt_native")) {
 				List<String> logDatas = new ArrayList<>();
 				Map<ExecutionResult, String> execResultLogMap = new LinkedHashMap<>();
 				for (ExecutionResult executionResult : execResults) {
@@ -233,7 +234,8 @@ public class ExportExcelService implements IExportExcelService {
 				String modName = entrys.getKey();
 				Module moduleObj = moduleRepository.findByName(modName);
 				if (!moduleObj.getName().equalsIgnoreCase("rdkservices")
-						&& !moduleObj.getName().equalsIgnoreCase("vendor_test_suite")) {
+						&& !moduleObj.getName().equalsIgnoreCase("vendor_test_suite")
+						&& !moduleObj.getName().equalsIgnoreCase("rdkv_firebolt_native")) {
 					List<Map<String, Object>> moduleScripts = entrys.getValue();
 					createModuleSheet(moduleScripts, workbook, modName);
 				}
@@ -501,7 +503,8 @@ public class ExportExcelService implements IExportExcelService {
 
 				Module moduleObj = moduleRepository.findByName(moduleName);
 				if (!moduleObj.getName().equalsIgnoreCase("rdkservices")
-						&& !moduleObj.getName().equalsIgnoreCase("vendor_test_suite")) {
+						&& !moduleObj.getName().equalsIgnoreCase("vendor_test_suite")
+						&& !moduleObj.getName().equalsIgnoreCase("rdkv_firebolt_native")) {
 					Row row = sheet.createRow(rowNum++);
 
 					// Populate Sl No
