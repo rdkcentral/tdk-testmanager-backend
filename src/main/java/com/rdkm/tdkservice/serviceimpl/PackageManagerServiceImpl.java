@@ -672,7 +672,7 @@ public class PackageManagerServiceImpl implements IPackageManagerService {
 	 */
 	private String getScriptFile(String type, boolean isPackageInstallation, boolean isPackageCreation,
 			Category category) {
-
+			String directoryName = Constants.PACKAGE_SCRIPTS_DIR + Constants.FILE_PATH_SEPERATOR;
 		if (Constants.TDK.equalsIgnoreCase(type) && Category.RDKB.equals(category)) {
 			if (isPackageCreation) {
 				return "createTDKBPackage.sh";
@@ -683,9 +683,9 @@ public class PackageManagerServiceImpl implements IPackageManagerService {
 		}
 		switch (type.toUpperCase()) {
 			case Constants.TDK:
-				return isPackageInstallation ? "InstallTDKPackage.sh" : "createTDKPackage.sh";
+				return isPackageInstallation ? directoryName + "InstallTDKPackage.sh" : directoryName +"createTDKPackage.sh";
 			case Constants.VTS:
-				return isPackageInstallation ? "InstallVTSPackage.sh" : "createVTSPackage.sh";
+				return isPackageInstallation ? directoryName + "InstallVTSPackage.sh" : directoryName + "createVTSPackage.sh";
 			default:
 				LOGGER.error("Invalid package type: {}", type);
 				throw new UserInputException("Invalid package type: " + type);
