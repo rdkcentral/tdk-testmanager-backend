@@ -11,7 +11,7 @@
 	</parent>
 	<groupId>com.rdkm</groupId>
 	<artifactId>tdkservice</artifactId>
-	<version>TDK_M154</version>
+	<version>TDK_M155</version>
 	<name>tdkservice</name>
 	<description>TDK Service</description>
 	<packaging>war</packaging>
@@ -34,10 +34,11 @@
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
 		<!-- MySQL Connector/J -->
+		<!-- MySQL Connector/J -->
 		<dependency>
-			<groupId>mysql</groupId>
-			<artifactId>mysql-connector-java</artifactId>
-			<version>8.0.28</version>
+		    <groupId>com.mysql</groupId>
+		    <artifactId>mysql-connector-j</artifactId>
+		    <version>26.10.0</version>
 		</dependency>
 		<dependency>
             <groupId>org.springframework.boot</groupId>

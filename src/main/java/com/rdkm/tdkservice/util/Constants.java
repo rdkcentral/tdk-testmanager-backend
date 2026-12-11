@@ -661,4 +661,7 @@ public class Constants {
 	// Rejected status for a user
 	public static final String USER_REJECTED = "REJECTED";
 
+	// Directory name for RDKV package installations scripts
+	public static final String PACKAGE_SCRIPTS_DIR = "packageScripts";
+
 }

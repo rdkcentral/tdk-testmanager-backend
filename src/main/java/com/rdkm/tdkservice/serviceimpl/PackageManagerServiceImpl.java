@@ -672,7 +672,6 @@ public class PackageManagerServiceImpl implements IPackageManagerService {
 	 */
 	private String getScriptFile(String type, boolean isPackageInstallation, boolean isPackageCreation,
 			Category category) {
-
 		if (Constants.TDK.equalsIgnoreCase(type) && Category.RDKB.equals(category)) {
 			if (isPackageCreation) {
 				return "createTDKBPackage.sh";
