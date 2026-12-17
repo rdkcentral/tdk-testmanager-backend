@@ -112,8 +112,8 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(UnsupportedFlavorException.class)
 	public ResponseEntity<Response> handleUnsupportedFlavor(UnsupportedFlavorException ex) {
-		Response error = new Response(ex.getMessage(), HttpStatus.NOT_FOUND.value());
-		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+		Response error = new Response(ex.getMessage(), HttpStatus.BAD_REQUEST.value());
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
 	}
 
 	/**
