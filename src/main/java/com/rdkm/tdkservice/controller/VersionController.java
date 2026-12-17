@@ -125,4 +125,20 @@ public class VersionController {
             return ResponseUtils.getNotFoundDataResponse("Version Unavailable", tdkBroadbandVersion);
         }
     }
+
+    /**
+     * This method is used to get the deployment RDK flavour
+     * 
+     * @return String - RDKV, RDKB or RDKV,RDKB
+     */
+    @Operation(summary = "API to get the deployment RDK flavour", description = "This API returns RDKV, RDKB or RDKV,RDKB based on the RDK_FLAVOUR environment variable")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved the deployment RDK flavour")
+    @ApiResponse(responseCode = "500", description = "Internal Server Error")
+    @GetMapping("/getRDKFlavour")
+    public ResponseEntity<DataResponse> getRDKFlavour() {
+        LOGGER.info("Inside getRDKFlavour method");
+        String RDKFlavour = versionService.getRDKFlavour();
+        LOGGER.info("RDK flavour is: {}", RDKFlavour);
+        return ResponseUtils.getSuccessDataResponse("RDK flavour fetched successfully", RDKFlavour);
+    }
 }

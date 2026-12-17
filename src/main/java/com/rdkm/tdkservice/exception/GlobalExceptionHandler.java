@@ -110,6 +110,12 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
 	}
 
+	@ExceptionHandler(UnsupportedFlavorException.class)
+	public ResponseEntity<Response> handleUnsupportedFlavor(UnsupportedFlavorException ex) {
+		Response error = new Response(ex.getMessage(), HttpStatus.NOT_FOUND.value());
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+	}
+
 	/**
 	 * This method is used to handle the NoResourceFoundException and return the
 	 * error response with the error message in the response body

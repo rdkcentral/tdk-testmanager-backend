@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rdkm.tdkservice.config.AppConfig;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.service.IVersionService;
 
 /**
@@ -46,6 +47,9 @@ public class VersionService implements IVersionService {
 
     @Value("${info.app.version:unknown}")
     private String applicationVersion;
+
+    @Autowired
+    private DeploymentFlavorProvider deploymentFlavorProvider;
 
     /**
      * This method is used to get the app version from application properties
@@ -84,6 +88,15 @@ public class VersionService implements IVersionService {
         LOGGER.info("Getting TDK Broadband version from testscriptsRDKB/version.json file");
         return getVersionFromJsonFile(
                 "testscriptsRDKB" + File.separator + "component" + File.separator + "version.json", "TDK Broadband");
+    }
+
+    /**
+     * This method is used to get the deployment RDK flavour from the RDK_FLAVOUR environment variable
+     * 
+     * @return String - returns RDKV, RDKB or RDKV,RDKB
+     */
+    public String getRDKFlavour() {
+        return deploymentFlavorProvider.getFlavor().getValue();
     }
 
     /**

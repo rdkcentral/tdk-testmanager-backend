@@ -67,6 +67,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.rdkm.tdkservice.config.AppConfig;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.dto.AppUpgradeResponseDTO;
 import com.rdkm.tdkservice.dto.CategoryChangeDTO;
 import com.rdkm.tdkservice.dto.DeploymentLogsDTO;
@@ -156,6 +157,9 @@ public class AppUpgradeService implements IAppUpgradeService {
 
 	@Autowired
 	private ScriptExecutorService scriptExecutorService;
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	@Value("${info.app.version}")
 	private String appVersion;
@@ -1551,12 +1555,13 @@ public class AppUpgradeService implements IAppUpgradeService {
 			String scriptPath = metadata.getScriptPath();
 			String releaseTag = metadata.getReleaseTag();
 			String upgradeDirPath = metadata.getUpgradeDir();
+			String RDKFlavour = deploymentFlavorProvider.getFlavor().getValue();
 
-			ProcessBuilder processBuilder = new ProcessBuilder("bash", scriptPath, releaseTag, upgradeDirPath)
+			ProcessBuilder processBuilder = new ProcessBuilder("bash", scriptPath, releaseTag, upgradeDirPath, RDKFlavour)
 					.directory(new File(new File(scriptPath).getParent()))
 					.redirectErrorStream(true);
 
-			LOGGER.info("Executing command: bash {} {} {}", scriptPath, releaseTag, upgradeDirPath);
+			LOGGER.info("Executing command: bash {} {} {} {}", scriptPath, releaseTag, upgradeDirPath, RDKFlavour);
 
 			process = processBuilder.start();
 			metadata.setProcess(process);

@@ -49,4 +49,11 @@ public interface IVersionService {
      * @return String - returns the TDK Broadband version or "Version Unavailable"
      */
     String getTdkBroadbandVersion();
+
+    /**
+     * This method is used to get the deployment RDK flavour
+     * 
+     * @return String - returns RDKV, RDKB or RDKV,RDKB
+     */
+    String getRDKFlavour();
 }

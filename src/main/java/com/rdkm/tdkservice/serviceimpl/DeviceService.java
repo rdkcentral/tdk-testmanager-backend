@@ -69,6 +69,7 @@ import com.rdkm.tdkservice.dto.DeviceCreateDTO;
 import com.rdkm.tdkservice.dto.DeviceResponseDTO;
 import com.rdkm.tdkservice.dto.DeviceStatusResponseDTO;
 import com.rdkm.tdkservice.dto.DeviceUpdateDTO;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.enums.DeviceStatus;
 import com.rdkm.tdkservice.exception.DeleteFailedException;
@@ -130,6 +131,9 @@ public class DeviceService implements IDeviceService {
 
 	@Autowired
 	private DeviceConfigService deviceConfigService;
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	/**
 	 * This method is used to create a new device. It receives a POST request at the
@@ -808,6 +812,11 @@ public class DeviceService implements IDeviceService {
 	 */
 	public List<DeviceStatusResponseDTO> getAllDeviceStatus(String category) {
 		LOGGER.debug("Fetching device statuses for category: " + category);
+		deploymentFlavorProvider.validateSupported(Category.getCategory(category));
+		return fetchDeviceStatuses(category);
+	}
+
+	private List<DeviceStatusResponseDTO> fetchDeviceStatuses(String category) {
 		List<DeviceStatusResponseDTO> deviceStatusResponseDTOs = new ArrayList<>();
 		try {
 			List<Device> devices = deviceRepository.findByCategory(Category.getCategory(category));
@@ -1066,7 +1075,7 @@ public class DeviceService implements IDeviceService {
 		deviceStatusService.updateAllDeviceStatusByCategory(catgoryValue);
 
 		// Retrieve and return the updated list of devices in the specified category
-		return this.getAllDeviceStatus(category);
+		return this.fetchDeviceStatuses(category);
 	}
 
 	/**
