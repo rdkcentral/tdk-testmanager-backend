@@ -1,7 +1,9 @@
 package com.rdkm.tdkservice.serviceimpl;
 
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.exception.TDKServiceException;
 import com.rdkm.tdkservice.service.IDataRecoveryService;
+import com.rdkm.tdkservice.util.RDKFlavour;
 
 import java.sql.Connection;
 
@@ -26,24 +28,59 @@ public class DataRecoveryService implements IDataRecoveryService {
     @Autowired
     private DataSource dataSource;
 
+    @Autowired
+    private DeploymentFlavorProvider deploymentFlavorProvider;
+
+    /**
+     * Returns the recovery dump location for the deployment flavour. The RDKV and
+     * RDKB dumps are checked in under db/recovery/. The unified (RDKV,RDKB) dump is
+     * internal and is not checked in; it is copied into db/recovery/unified/
+     * manually when a partner needs it, so it is never assumed to exist.
+     */
+    private String getRecoveryDumpPath(RDKFlavour flavour) {
+        switch (flavour) {
+        case RDKV:
+            return "db/recovery/rdkv/tdk-data-recovery-dump-rdkv.sql";
+        case RDKB:
+            return "db/recovery/rdkb/tdk-data-recovery-dump-rdkb.sql";
+        case RDKV_RDKB:
+            return "db/recovery/unified/tdk-data-recovery-dump.sql";
+        default:
+            throw new TDKServiceException("No data recovery dump is defined for flavour: " + flavour.getValue());
+        }
+    }
+
+    private String getMissingFileMessage(RDKFlavour flavour, String recoveryDumpPath) {
+        if (flavour == RDKFlavour.RDKV_RDKB) {
+            return "The unified data recovery dump is not part of the build. Place the file manually at: src/main/resources/"
+                    + recoveryDumpPath;
+        }
+        return "Data recovery file is not available. Please ensure the file exists at: src/main/resources/"
+                + recoveryDumpPath;
+    }
+
     @Override
     public void executeDataRecovery() {
         LOGGER.info("Starting data recovery process for script and related tables...");
 
         Connection connection = null;
         try {
-            Resource recoveryResource = appContext.getResource("classpath:db/tdk-data-recovery-dump.sql");
+            RDKFlavour flavour = deploymentFlavorProvider.getFlavor();
+            String recoveryDumpPath = getRecoveryDumpPath(flavour);
+            LOGGER.info("Using data recovery dump for {} deployment: {}", flavour.getValue(), recoveryDumpPath);
+            Resource recoveryResource = appContext.getResource("classpath:" + recoveryDumpPath);
 
             // Check if the recovery file exists
             if (!recoveryResource.exists()) {
-                String errorMessage = "Data recovery file is not available. Please ensure the file exists at: src/main/resources/db/tdk-data-recovery-dump.sql";
+                String errorMessage = getMissingFileMessage(flavour, recoveryDumpPath);
                 LOGGER.error(errorMessage);
                 throw new TDKServiceException(errorMessage);
             }
 
             // Check if the recovery file is readable
             if (!recoveryResource.isReadable()) {
-                String errorMessage = "Data recovery file exists but is not readable. Please check permissions for: src/main/resources/db/tdk-data-recovery-dump.sql";
+                String errorMessage = "Data recovery file exists but is not readable. Please check permissions for: src/main/resources/"
+                        + recoveryDumpPath;
                 LOGGER.error(errorMessage);
                 throw new TDKServiceException(errorMessage);
             }
