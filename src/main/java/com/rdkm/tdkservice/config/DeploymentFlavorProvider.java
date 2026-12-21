@@ -3,7 +3,7 @@ package com.rdkm.tdkservice.config;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-
+import java.util.Locale;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.exception.UnsupportedFlavorException;
 import com.rdkm.tdkservice.util.RDKFlavour;
@@ -27,16 +27,13 @@ public class DeploymentFlavorProvider {
         return flavor.supports(category);
     }
 
-    /**
-     * Rejects a category that the deployment flavour does not serve. A null category is ignored.
-     *
-     * @throws UnsupportedFlavorException if the flavour does not serve the category
-     */
-    public void validateSupported(Category category) {
-        if (category != null && !supports(category)) {
-            LOGGER.error("Category {} is not served by the {} deployment", category.getName(), flavor);
-            LOGGER.error("This is not a supported API");
-            throw new UnsupportedFlavorException("Bad Request");
-        }
+	public void validateSupported(String category) {
+		Category parsed = (category == null || category.isBlank()) ? null
+				: Category.getCategory(category.trim().toUpperCase(Locale.ROOT));
+		if (parsed == null || !supports(parsed)) {
+			LOGGER.error("Category {} is not served by the {} deployment", category, flavor);
+			LOGGER.error("This is not a supported API");
+			throw new UnsupportedFlavorException("Bad Request");
+		}
     }
 }

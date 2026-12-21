@@ -39,6 +39,7 @@ import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Service;
 
 import com.rdkm.tdkservice.config.AppConfig;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.dto.ExecutionResponseDTO;
 import com.rdkm.tdkservice.dto.ExecutionScheduleDTO;
 import com.rdkm.tdkservice.dto.ExecutionSchedulesResponseDTO;
@@ -72,6 +73,9 @@ public class ExecutionScheduleService {
 
 	@Autowired
 	private CommonService commonService;
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private TaskScheduler taskScheduler;
 
@@ -537,6 +541,7 @@ public class ExecutionScheduleService {
 		if (category == null) {
 			throw new ResourceNotFoundException("Category ", categoryValue.toUpperCase());
 		}
+		deploymentFlavorProvider.validateSupported(categoryValue);
 		List<ExecutionSchedule> listOfExecutionSchedules = executionScheduleRepository.findAllByCategory(category);
 		if (listOfExecutionSchedules == null) {
 			return null;

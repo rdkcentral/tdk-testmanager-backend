@@ -74,6 +74,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import com.rdkm.tdkservice.config.AppConfig;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.dto.PreConditionDTO;
 import com.rdkm.tdkservice.dto.ScriptCreateDTO;
 import com.rdkm.tdkservice.dto.ScriptDTO;
@@ -128,6 +129,9 @@ import jakarta.validation.ValidatorFactory;
  */
 @Service
 public class ScriptService implements IScriptService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(ScriptService.class);
 
@@ -532,6 +536,7 @@ public class ScriptService implements IScriptService {
 	 */
 	@Override
 	public List<ScriptListDTO> findAllScriptsByCategory(String categoryName) {
+		deploymentFlavorProvider.validateSupported(categoryName);
 		LOGGER.debug("Getting all scripts based on the category: " + categoryName);
 		Category category = commonService.validateCategory(categoryName);
 		List<Script> scripts = scriptRepository.findAllByCategory(category);
@@ -581,6 +586,7 @@ public class ScriptService implements IScriptService {
 	 */
 	@Override
 	public List<ScriptModuleDTO> findAllScriptByModuleWithCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Getting all scripts based on the module");
 
 		// Get the category based on the category name
@@ -1499,6 +1505,7 @@ public class ScriptService implements IScriptService {
 	 */
 	@Override
 	public ByteArrayInputStream testCaseToExcelByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Received request to download test case as excel for module and category: " + category);
 		// Validate the category
 		Category categoryValue = commonService.validateCategory(category);
@@ -1634,6 +1641,7 @@ public class ScriptService implements IScriptService {
 	 * @return - the list of script names
 	 */
 	public List<ScriptDetailsResponse> getListofScriptNamesByCategory(String category, boolean isThunderEnabled) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching script names for category: {} with Thunder enabled: {}", category, isThunderEnabled);
 
 		if (!category.equalsIgnoreCase("RDKV") && !category.equalsIgnoreCase("RDKB")
@@ -1857,6 +1865,7 @@ public class ScriptService implements IScriptService {
 	 */
 	@Override
 	public ByteArrayInputStream downloadMarkdownByCategoryZip(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		Category cat = commonService.validateCategory(category);
 		List<Module> modules = moduleRepository.findAllByCategory(cat);
 		ByteArrayOutputStream baos = new ByteArrayOutputStream();

@@ -60,6 +60,7 @@ import com.rdkm.tdkservice.dto.TestSuiteCreateDTO;
 import com.rdkm.tdkservice.dto.TestSuiteCustomDTO;
 import com.rdkm.tdkservice.dto.TestSuiteDTO;
 import com.rdkm.tdkservice.dto.TestSuiteDetailsResponse;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.exception.DeleteFailedException;
 import com.rdkm.tdkservice.exception.ResourceAlreadyExistsException;
@@ -90,6 +91,9 @@ import com.rdkm.tdkservice.util.Utils;
  */
 @Service
 public class TestSuiteService implements ITestSuiteService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(TestSuiteService.class);
 
@@ -409,6 +413,7 @@ public class TestSuiteService implements ITestSuiteService {
 	 */
 	@Override
 	public List<TestSuiteDTO> findAllTestSuiteByCategory(String categoryName) {
+		deploymentFlavorProvider.validateSupported(categoryName);
 		LOGGER.info("Finding all test suites by category" + categoryName);
 		Category category = commonService.validateCategory(categoryName);
 		List<TestSuite> testSuiteList = testSuiteRepository.findAllByCategory(category);
@@ -745,6 +750,7 @@ public class TestSuiteService implements ITestSuiteService {
 	 */
 	@Override
 	public String updateTestSuiteByModuleNameAndCategory(String moduleName, String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Updating test suite for module: {}", moduleName);
 
 		// Validate module and retrieve it
@@ -808,6 +814,7 @@ public class TestSuiteService implements ITestSuiteService {
 	 * @return the test suite as XML
 	 */
 	public ByteArrayInputStream downloadAllTestSuiteAsXML(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Downloading all test suites as XML for the category: " + category);
 		Category categoryObj = commonService.validateCategory(category);
 		List<TestSuite> testSuiteObj;
@@ -858,6 +865,7 @@ public class TestSuiteService implements ITestSuiteService {
 	 * @return
 	 */
 	public List<TestSuiteDetailsResponse> getListofTestSuiteNamesByCategory(String category, boolean isThunderEnabled) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching test suite names for category: {} with Thunder enabled: {}", category, isThunderEnabled);
 
 		if (!category.equalsIgnoreCase("RDKV") && !category.equalsIgnoreCase("RDKB")
@@ -914,6 +922,7 @@ public class TestSuiteService implements ITestSuiteService {
 	 */
 	@Override
 	public ByteArrayInputStream downloadCustomTestSuiteAsXML(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Downloading custom (non-module) test suites as XML for the category: " + category);
 
 		List<TestSuite> customTestSuites = this.getCustomTestSuitesByCategory(category);
@@ -956,6 +965,7 @@ public class TestSuiteService implements ITestSuiteService {
 	 */
 	@Override
 	public ByteArrayInputStream downloadCustomTestSuiteAsTarGz(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Downloading custom (non-module) test suites as TAR.GZ for the category: " + category);
 
 		List<TestSuite> customTestSuites = this.getCustomTestSuitesByCategory(category);

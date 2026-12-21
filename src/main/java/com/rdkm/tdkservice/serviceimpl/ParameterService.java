@@ -34,6 +34,7 @@ import org.springframework.stereotype.Service;
 
 import com.rdkm.tdkservice.dto.ParameterCreateDTO;
 import com.rdkm.tdkservice.dto.ParameterDTO;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.enums.ParameterDataType;
 import com.rdkm.tdkservice.exception.DeleteFailedException;
@@ -60,6 +61,9 @@ import jakarta.transaction.Transactional;
  */
 @Service
 public class ParameterService implements IParameterService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ParameterService.class);
 
@@ -338,6 +342,7 @@ public class ParameterService implements IParameterService {
 	 */
 	@Override
 	public List<ParameterDTO> findAllParametersByFunction(String functionName, String categoryName) {
+		deploymentFlavorProvider.validateSupported(categoryName);
 		LOGGER.info("Fetching all parameters for function: {}", functionName);
 		Category category = Category.getCategory(categoryName);
 		if (null == category) {

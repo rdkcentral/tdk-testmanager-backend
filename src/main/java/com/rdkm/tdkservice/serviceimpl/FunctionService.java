@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 
 import com.rdkm.tdkservice.dto.FunctionCreateDTO;
 import com.rdkm.tdkservice.dto.FunctionDTO;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.exception.DeleteFailedException;
 import com.rdkm.tdkservice.exception.ResourceAlreadyExistsException;
@@ -51,6 +52,9 @@ import com.rdkm.tdkservice.util.Utils;
  */
 @Service
 public class FunctionService implements IFunctionService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(FunctionService.class);
 
@@ -229,6 +233,7 @@ public class FunctionService implements IFunctionService {
 	 */
 	@Override
 	public List<FunctionDTO> findAllByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Retrieving all functions by category: {}", category);
 		Utils.checkCategoryValid(category);
 		List<Function> functions = functionRepository.findAllByCategory(Category.getCategory(category));

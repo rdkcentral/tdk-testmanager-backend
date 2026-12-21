@@ -60,6 +60,7 @@ import org.xml.sax.SAXException;
 
 import com.rdkm.tdkservice.dto.ModuleCreateDTO;
 import com.rdkm.tdkservice.dto.ModuleDTO;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.enums.ParameterDataType;
 import com.rdkm.tdkservice.enums.TestGroup;
@@ -92,6 +93,9 @@ import com.rdkm.tdkservice.util.Utils;
  */
 @Service
 public class ModuleService implements IModuleService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	@Autowired
 	private ModuleRepository moduleRepository;
@@ -252,6 +256,7 @@ public class ModuleService implements IModuleService {
 	 */
 	@Override
 	public List<ModuleDTO> findAllByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to fetch all modules by category: {}", category);
 		Category categoryEnum = commonService.validateCategory(category);
 		List<Module> modules;
@@ -306,6 +311,7 @@ public class ModuleService implements IModuleService {
 	 */
 	@Override
 	public List<String> findAllModuleNameByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to fetch all modules by category: {}", category);
 		List<Module> modules = null;
 		if (Category.RDKV.name().equals(category)) {
@@ -390,6 +396,7 @@ public class ModuleService implements IModuleService {
 	 */
 	@Override
 	public ByteArrayResource downloadModulesAsZip(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Downloading all modules as a ZIP file");
 		Utils.checkCategoryValid(category);
 		ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -1196,6 +1203,7 @@ public class ModuleService implements IModuleService {
 	 */
 	@Override
 	public List<String> findAllModuleNamesBySubCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to fetch all modules by category: {}", category);
 		Category categoryEnum = commonService.validateCategory(category);
 		List<Module> modules = moduleRepository.findAllByCategory(categoryEnum);

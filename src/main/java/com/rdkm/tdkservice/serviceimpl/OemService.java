@@ -45,6 +45,7 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import com.rdkm.tdkservice.dto.OemCreateDTO;
 import com.rdkm.tdkservice.dto.OemDTO;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.exception.DeleteFailedException;
 import com.rdkm.tdkservice.exception.ResourceAlreadyExistsException;
@@ -68,6 +69,9 @@ import com.rdkm.tdkservice.util.Utils;
 
 @Service
 public class OemService implements IOemService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(IOemService.class);
 
@@ -217,6 +221,7 @@ public class OemService implements IOemService {
 
 	@Override
 	public List<OemDTO> getOemsByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to get all oems by category: " + category);
 		List<Oem> oems = oemRepository.findByCategory(Category.getCategory(category));
 		if (oems.isEmpty() || oems == null) {
@@ -234,6 +239,7 @@ public class OemService implements IOemService {
 
 	@Override
 	public List<String> getOemListByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to get all oems by category: " + category);
 		List<Oem> oems = oemRepository.findByCategory(Category.getCategory(category));
 		if (oems.isEmpty() || oems == null) {
@@ -244,6 +250,7 @@ public class OemService implements IOemService {
 
 	@Override
 	public String downloadAllOemsXML(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to download all OEMs as XML for category: " + category);
 		Category categoryEnum = commonService.validateCategory(category);
 		List<Oem> oems = oemRepository.findByCategory(categoryEnum);

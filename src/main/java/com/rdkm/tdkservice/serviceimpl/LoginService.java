@@ -29,6 +29,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.config.JwtConfig;
 import com.rdkm.tdkservice.dto.SigninRequestDTO;
 import com.rdkm.tdkservice.dto.SigninResponseDTO;
@@ -50,6 +51,9 @@ import com.rdkm.tdkservice.util.JWTUtils;
  */
 @Service
 public class LoginService implements ILoginService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LoginService.class);
 
@@ -149,6 +153,7 @@ public class LoginService implements ILoginService {
 	 * @return boolean - returns true if category preference is changed successfully
 	 */
 	public boolean changeCategoryPreference(String userName, String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("The change category preference request is " + userName + " " + category);
 		User user = userRepository.findByUsername(userName);
 		if (null == user) {

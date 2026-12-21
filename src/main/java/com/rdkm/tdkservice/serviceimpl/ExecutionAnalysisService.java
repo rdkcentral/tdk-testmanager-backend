@@ -47,6 +47,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rdkm.tdkservice.config.AppConfig;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.dto.AnalysisIssueTypewiseSummaryDTO;
 import com.rdkm.tdkservice.dto.AnalysisResultDTO;
 import com.rdkm.tdkservice.dto.IssueSearchRequestDTO;
@@ -86,6 +87,9 @@ import com.rdkm.tdkservice.util.Constants;
  */
 @Service
 public class ExecutionAnalysisService implements IExecutionAnalysisService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ExecutionAnalysisService.class);
 
@@ -576,6 +580,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getListOfProjectIDs(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of project IDs");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String projectIDs = commonService.getConfigProperty(new File(configFilePath), Constants.PROJECT_IDS);
@@ -600,6 +605,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public String getProjectCategory(String projectID, String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Checking if the project ID is a platform project ID: {}", projectID);
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String platformProjectIDs = commonService.getConfigProperty(new File(configFilePath),
@@ -625,6 +631,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getListOfLabels(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of labels");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String labels = commonService.getConfigProperty(new File(configFilePath), Constants.LABELS);
@@ -645,6 +652,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getReleaseVersions(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of release versions");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String releaseVersions = commonService.getConfigProperty(new File(configFilePath), Constants.RELEASE_VERSIONS);
@@ -665,6 +673,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getHardwareConfiguration(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of hardware configurations");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String hardwareConfigurations = commonService.getConfigProperty(new File(configFilePath),
@@ -685,6 +694,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getImpactedPlatforms(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of impacted platforms");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String impactedPlatforms = commonService.getConfigProperty(new File(configFilePath),
@@ -709,6 +719,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getSeverities(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of severities");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String severities = commonService.getConfigProperty(new File(configFilePath), Constants.SEVERITIES);
@@ -736,6 +747,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getFixedInVersions(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of fixed in versions");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String fixedInVersions = commonService.getConfigProperty(new File(configFilePath), Constants.FIXED_IN_VERSIONS);
@@ -756,6 +768,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getComponentsImpacted(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of components impacted");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String componentsImpacted = commonService.getConfigProperty(new File(configFilePath),
@@ -837,6 +850,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getPriorities(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of priorities");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String priorities = commonService.getConfigProperty(new File(configFilePath), Constants.PRIORITIES);
@@ -1208,6 +1222,7 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public List<String> getRDKVersion(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching list of RDK versions");
 		String configFilePath = this.getConfigFileBasedOnCategory(category);
 		String rdkVersions = commonService.getConfigProperty(new File(configFilePath), Constants.RDK_VERSIONS);

@@ -50,6 +50,7 @@ import org.xml.sax.InputSource;
 
 import com.rdkm.tdkservice.dto.SocCreateDTO;
 import com.rdkm.tdkservice.dto.SocDTO;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.exception.DeleteFailedException;
 import com.rdkm.tdkservice.exception.ResourceAlreadyExistsException;
@@ -72,6 +73,9 @@ import com.rdkm.tdkservice.util.Utils;
  */
 @Service
 public class SocService implements ISocService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SocService.class);
 	@Autowired
@@ -220,6 +224,7 @@ public class SocService implements ISocService {
 
 	@Override
 	public List<SocDTO> getSOCsByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to fetch soc  by category: " + category);
 		Category categoryName = Category.getCategory(category);
 		if (null == categoryName) {
@@ -242,6 +247,7 @@ public class SocService implements ISocService {
 
 	@Override
 	public List<String> getSOCsListByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to fetch socs by category: " + category);
 		Category categoryName = Category.getCategory(category);
 		if (null == categoryName) {
@@ -263,6 +269,7 @@ public class SocService implements ISocService {
 	 */
 	@Override
 	public String downloadAllSocsXML(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Downloading all SOCs for category: {}", category);
 		Category categoryName = Category.getCategory(category);
 		if (null == categoryName) {

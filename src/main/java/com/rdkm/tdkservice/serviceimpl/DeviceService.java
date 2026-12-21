@@ -337,6 +337,7 @@ public class DeviceService implements IDeviceService {
 	 */
 	@Override
 	public List<DeviceResponseDTO> getAllDeviceDetailsByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Starting getAllDeviceDetailsByCategory method with category: {}", category);
 		List<Device> devices = new ArrayList<>();
 		Category categoryEnum = commonService.validateCategory(category);
@@ -761,6 +762,7 @@ public class DeviceService implements IDeviceService {
 	 */
 	@Override
 	public Path downloadAllDevicesByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Downloading all devices for category: {}", category);
 		List<Device> devices = deviceRepository.findAllByCategory(Category.valueOf(category.toUpperCase()));
 		Path zipFilePath = Paths.get("devices_" + category + DEVICE_FILE_EXTENSION_ZIP);
@@ -812,7 +814,7 @@ public class DeviceService implements IDeviceService {
 	 */
 	public List<DeviceStatusResponseDTO> getAllDeviceStatus(String category) {
 		LOGGER.debug("Fetching device statuses for category: " + category);
-		deploymentFlavorProvider.validateSupported(Category.getCategory(category));
+		deploymentFlavorProvider.validateSupported(category);
 		return fetchDeviceStatuses(category);
 	}
 
@@ -952,6 +954,7 @@ public class DeviceService implements IDeviceService {
 	 * @return JSON object containing the device details
 	 */
 	public List<DeviceResponseDTO> getDevicesByCategoryAndThunderStatus(String category, Boolean isThunderEnabled) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching devices for category: {} with Thunder status: {}", category, isThunderEnabled);
 		List<Device> devices;
 		if (isThunderEnabled != null) {
@@ -1069,6 +1072,7 @@ public class DeviceService implements IDeviceService {
 	 *         category.
 	 */
 	public List<DeviceStatusResponseDTO> updateAndGetAllDeviceStatus(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		Category catgoryValue = commonService.validateCategory(category);
 
 		// Update the status of all devices in the specified category

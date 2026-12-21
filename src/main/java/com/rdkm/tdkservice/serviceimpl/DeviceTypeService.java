@@ -50,6 +50,7 @@ import org.xml.sax.InputSource;
 
 import com.rdkm.tdkservice.dto.DeviceTypeCreateDTO;
 import com.rdkm.tdkservice.dto.DeviceTypeDTO;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.enums.Category;
 import com.rdkm.tdkservice.enums.DeviceTypeCategory;
 import com.rdkm.tdkservice.exception.DeleteFailedException;
@@ -74,6 +75,9 @@ import com.rdkm.tdkservice.util.Utils;
  */
 @Service
 public class DeviceTypeService implements IDeviceTypeService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DeviceTypeService.class);
 
@@ -248,6 +252,7 @@ public class DeviceTypeService implements IDeviceTypeService {
 
 	@Override
 	public List<DeviceTypeDTO> getDeviceTypesByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to fetch DeviceType  by category: " + category);
 		Category categoryEnum = commonService.validateCategory(category);
 		List<DeviceType> deviceTypes = deviceTypeRepository.findByCategory(categoryEnum);
@@ -265,6 +270,7 @@ public class DeviceTypeService implements IDeviceTypeService {
 	 */
 	@Override
 	public List<String> getDeviceTypeNameByCategory(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Going to fetch DeviceType names by category: " + category);
 		Category categoryEnum = commonService.validateCategory(category);
 		List<DeviceType> deviceTypes = deviceTypeRepository.findByCategory(categoryEnum);
@@ -294,6 +300,7 @@ public class DeviceTypeService implements IDeviceTypeService {
 	 */
 	@Override
 	public String downloadAllDeviceTypesXML(String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Downloading all device types for category: {}", category);
 		Category categoryEnum = commonService.validateCategory(category);
 		List<DeviceType> deviceTypes = deviceTypeRepository.findByCategory(categoryEnum);

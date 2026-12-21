@@ -40,6 +40,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.rdkm.tdkservice.config.AppConfig;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.exception.UserInputException;
 import com.rdkm.tdkservice.service.IDeviceConfigService;
 import com.rdkm.tdkservice.util.Constants;
@@ -53,6 +54,9 @@ import com.rdkm.tdkservice.util.Utils;
  */
 @Service
 public class DeviceConfigService implements IDeviceConfigService {
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DeviceConfigService.class);
 
@@ -70,6 +74,7 @@ public class DeviceConfigService implements IDeviceConfigService {
 	@Override
 	public Resource getDeviceConfigFile(String deviceTypeName, String deviceType, boolean isThunderEnabled,
 			String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Inside getDeviceConfigFile method with deviceTypeName: {}, deviceType: {}, category: {}",
 				deviceTypeName,
 				deviceType, category);
@@ -158,6 +163,7 @@ public class DeviceConfigService implements IDeviceConfigService {
 	 *         false - if the device config file is not uploaded successfully
 	 */
 	public boolean uploadDeviceConfigFile(MultipartFile file, boolean isThunderEnabled, String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Inside uploadDeviceConfigFile method with file: {}, category: {}", file.getOriginalFilename(),
 				category);
 		validateFile(file);
@@ -198,6 +204,7 @@ public class DeviceConfigService implements IDeviceConfigService {
 	 */
 	@Override
 	public boolean deleteDeviceConfigFile(String deviceConfigFileName, boolean isThunderEnabled, String category) {
+		deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Inside deleteDeviceConfigFile method with deviceConfigFileName: {}, category: {}",
 				deviceConfigFileName, category);
 

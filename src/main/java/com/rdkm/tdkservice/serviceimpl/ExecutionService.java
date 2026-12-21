@@ -58,6 +58,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rdkm.tdkservice.config.AppConfig;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.dto.ResultDTO;
 import com.rdkm.tdkservice.dto.ExecutionByDateDTO;
 import com.rdkm.tdkservice.dto.ExecutionDetailsDTO;
@@ -121,6 +122,9 @@ import com.rdkm.tdkservice.util.Utils;
 public class ExecutionService implements IExecutionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ExecutionService.class);
+
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
 
 	@Autowired
 	private DeviceRepositroy deviceRepository;
@@ -1105,6 +1109,7 @@ public class ExecutionService implements IExecutionService {
 			String sortDir) {
 		LOGGER.debug("Fetching executions by category: {} for size{} and page number{} ", categoryName, size, page);
 		Category category = commonService.validateCategory(categoryName);
+		deploymentFlavorProvider.validateSupported(categoryName);
 		Pageable pageable = getPageable(page, size, sortBy, sortDir);
 		Page<Execution> pageExecutions = executionRepository.findByCategory(category, pageable);
 		ExecutionListResponseDTO executionListResponseDTO = getExecutionListResponseFromSearchResult(pageExecutions);
@@ -1127,6 +1132,7 @@ public class ExecutionService implements IExecutionService {
 	@Override
 	public ExecutionListResponseDTO getExecutionsByScriptTestsuite(String testSuiteName, String categoryName, int page,
 			int size, String sortBy, String sortDir) {
+		deploymentFlavorProvider.validateSupported(categoryName);
 		LOGGER.info("Searching executions by test suite or script  name: {} for size{} and page number{} ",
 				testSuiteName, size, page);
 
@@ -1159,6 +1165,7 @@ public class ExecutionService implements IExecutionService {
 	@Override
 	public ExecutionListResponseDTO getExecutionsByDeviceName(String deviceName, String categoryName, int page,
 			int size, String sortBy, String sortDir) {
+		deploymentFlavorProvider.validateSupported(categoryName);
 		LOGGER.info("Fetching executions by device name: {} for size{} and page number{} ", deviceName, size, page);
 		Pageable pageable = getPageable(page, size, sortBy, sortDir);
 		Page<Execution> pageExecutions = executionRepository.findByDeviceName(deviceName, pageable);
@@ -1180,6 +1187,7 @@ public class ExecutionService implements IExecutionService {
 	@Override
 	public ExecutionListResponseDTO getExecutionsByExecutionName(String executionName, String categoryName, int page,
 			int size, String sortBy, String sortDir) {
+		deploymentFlavorProvider.validateSupported(categoryName);
 		LOGGER.info("Fetching executions by execution name: {} for size{} and page number{} ", executionName, size,
 				page);
 		Category category = Category.valueOf(categoryName);
@@ -1208,6 +1216,7 @@ public class ExecutionService implements IExecutionService {
 	@Override
 	public ExecutionListResponseDTO getExecutionsByUser(String username, String categoryName, int page, int size,
 			String sortBy, String sortDir) {
+		deploymentFlavorProvider.validateSupported(categoryName);
 		LOGGER.info("Fetching executions by user: {} for size{} and page number{} ", username, size, page);
 		User user = userRepository.findByUsername(username);
 		if (user == null) {
@@ -3033,6 +3042,7 @@ public class ExecutionService implements IExecutionService {
 	 */
 	@Override
 	public List<ExecutionListDTO> getAllExecutionByStatus(String status, String categoryName, int page, int size) {
+		deploymentFlavorProvider.validateSupported(categoryName);
 		LOGGER.info("Fetching executions by status/result: {} and category: {}", status, categoryName);
 		Pageable pageable = PageRequest.of(page, size, Sort.by("createdDate").descending());
 		Page<Execution> pageExecutions = null;
