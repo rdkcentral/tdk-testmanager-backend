@@ -46,6 +46,8 @@ public class LiquibaseConfig {
     @Value("${spring.liquibase.database-change-log-lock-table:databasechangeloglock}")
     private String databaseChangeLogLockTable;
 
+    @Value("${spring.liquibase.contexts:}")
+    private String contexts;
     /**
      * Creates SpringLiquibase bean for manual execution
      * This bean is created but doesn't run automatically due to
@@ -59,6 +61,7 @@ public class LiquibaseConfig {
         liquibase.setDatabaseChangeLogTable(databaseChangeLogTable);
         liquibase.setDatabaseChangeLogLockTable(databaseChangeLogLockTable);
         liquibase.setShouldRun(false); // Prevent automatic execution
+        liquibase.setContexts(contexts);
         return liquibase;
     }
 }
