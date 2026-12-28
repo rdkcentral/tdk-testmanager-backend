@@ -109,6 +109,8 @@ public class ExecutionScheduleService {
 		boolean isScheduledExecution = false;
 		String cronExpression = null;
 		ExecutionTriggerDTO executionTriggerDTO = executionScheduleDTO.getExecutionTriggerDTO();
+		deploymentFlavorProvider
+				.validateSupported(executionTriggerDTO == null ? null : executionTriggerDTO.getCategory());
 
 		// check if the schedule task limit is reached
 		int scheduleTaskLimit = this.getScheduleTaskLimit();

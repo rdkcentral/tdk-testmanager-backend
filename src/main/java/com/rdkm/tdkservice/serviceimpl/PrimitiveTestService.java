@@ -37,6 +37,7 @@ import org.springframework.stereotype.Service;
 import com.rdkm.tdkservice.dto.ParameterValueDTO;
 import com.rdkm.tdkservice.dto.PrimitiveTestCreateDTO;
 import com.rdkm.tdkservice.dto.PrimitiveTestDTO;
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.dto.PrimitiveTestNameAndIdDTO;
 import com.rdkm.tdkservice.dto.PrimitiveTestParameterDTO;
 import com.rdkm.tdkservice.dto.PrimitiveTestUpdateDTO;
@@ -84,6 +85,9 @@ public class PrimitiveTestService implements IPrimitiveTestService {
 	@Autowired
 	PrimitiveTestRepository primitiveTestRepository;
 
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
+
 	/**
 	 * This method is used to create the primitive test
 	 *
@@ -93,6 +97,7 @@ public class PrimitiveTestService implements IPrimitiveTestService {
 
 	@Override
 	public boolean createPrimitiveTest(PrimitiveTestCreateDTO primitiveTestDTO) {
+		deploymentFlavorProvider.validateSupported(primitiveTestDTO.getPrimitiveTestCategory());
 		LOGGER.info("Creating primitive test: " + primitiveTestDTO.toString());
 		Category category = Category.getCategory(primitiveTestDTO.getPrimitiveTestCategory());
 		if (null == category) {

@@ -94,6 +94,7 @@ public class OemService implements IOemService {
 	 */
 	@Override
 	public boolean createOem(OemCreateDTO oemDTO, boolean throwExceptionFlag) {
+		deploymentFlavorProvider.validateSupported(oemDTO.getOemCategory());
 		LOGGER.info("Going to create oemDTO with name: " + oemDTO.toString());
 		Category category = commonService.validateCategory(oemDTO.getOemCategory());
 		boolean existsByNameAndCategory = oemRepository.existsByNameAndCategory(oemDTO.getOemName(), category);
@@ -179,10 +180,16 @@ public class OemService implements IOemService {
 	@Override
 	public OemDTO updateOem(OemDTO oemUpdateDTO) {
 		LOGGER.info("Going to update oem with id: " + oemUpdateDTO.getOemId());
+		if (!Utils.isEmpty(oemUpdateDTO.getOemCategory())) {
+			deploymentFlavorProvider.validateSupported(oemUpdateDTO.getOemCategory());
+		}
 		Category categoryValue = Category.getCategory(oemUpdateDTO.getOemCategory());
 
 		Oem oem = oemRepository.findById(oemUpdateDTO.getOemId())
 				.orElseThrow(() -> new ResourceNotFoundException(Constants.OEM_ID, oemUpdateDTO.getOemId().toString()));
+		if (oem.getCategory() != null) {
+			deploymentFlavorProvider.validateSupported(oem.getCategory().name());
+		}
 
 		if (!Utils.isEmpty(oemUpdateDTO.getOemName())) {
 			Oem newOem = oemRepository.findByNameAndCategory(oemUpdateDTO.getOemName(), categoryValue);

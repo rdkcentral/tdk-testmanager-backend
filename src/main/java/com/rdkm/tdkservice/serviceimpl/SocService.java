@@ -94,6 +94,7 @@ public class SocService implements ISocService {
 	 */
 	@Override
 	public boolean createSoc(SocCreateDTO socDTO, boolean throwExceptionFlag) {
+		deploymentFlavorProvider.validateSupported(socDTO.getSocCategory());
 		LOGGER.info("socDTO: " + socDTO);
 		Category categoryValue = Category.getCategory(socDTO.getSocCategory());
 		boolean existsByNameAndCategory = socRepository.existsByNameAndCategory(socDTO.getSocName(), categoryValue);
@@ -182,9 +183,15 @@ public class SocService implements ISocService {
 	@Override
 	public SocDTO updateSoc(SocDTO socUpdateDTO) {
 		LOGGER.info("Going to update SocVendor with id: " + socUpdateDTO.getSocId().toString());
+		if (!Utils.isEmpty(socUpdateDTO.getSocCategory())) {
+			deploymentFlavorProvider.validateSupported(socUpdateDTO.getSocCategory());
+		}
 		Category categoryValue = Category.getCategory(socUpdateDTO.getSocCategory());
 		Soc soc = socRepository.findById(socUpdateDTO.getSocId())
 				.orElseThrow(() -> new ResourceNotFoundException(Constants.SOC_ID, socUpdateDTO.getSocId().toString()));
+		if (soc.getCategory() != null) {
+			deploymentFlavorProvider.validateSupported(soc.getCategory().name());
+		}
 
 		if (!Utils.isEmpty(socUpdateDTO.getSocName())) {
 			Soc newSoc = socRepository.findByNameAndCategory(socUpdateDTO.getSocName(), categoryValue);

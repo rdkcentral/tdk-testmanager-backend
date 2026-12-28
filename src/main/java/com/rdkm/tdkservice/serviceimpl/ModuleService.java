@@ -131,6 +131,7 @@ public class ModuleService implements IModuleService {
 	 */
 	@Override
 	public boolean saveModule(ModuleCreateDTO moduleDTO) {
+		deploymentFlavorProvider.validateSupported(moduleDTO.getModuleCategory());
 		if (moduleRepository.existsByName(moduleDTO.getModuleName())) {
 			LOGGER.error("Module with name {} already exists", moduleDTO.getModuleName());
 			throw new ResourceAlreadyExistsException(Constants.MODULE_NAME, moduleDTO.getModuleName());
@@ -165,10 +166,16 @@ public class ModuleService implements IModuleService {
 	 */
 	@Override
 	public boolean updateModule(ModuleDTO moduleDTO) {
+		if (!Utils.isEmpty(moduleDTO.getModuleCategory())) {
+			deploymentFlavorProvider.validateSupported(moduleDTO.getModuleCategory());
+		}
 		Module existingModule = moduleRepository.findById(moduleDTO.getId()).orElse(null);
 		if (existingModule == null) {
 			LOGGER.error("Module with ID {} not found", moduleDTO.getId());
 			throw new ResourceNotFoundException(Constants.MODULE_NAME, moduleDTO.getId().toString());
+		}
+		if (existingModule.getCategory() != null) {
+			deploymentFlavorProvider.validateSupported(existingModule.getCategory().name());
 		}
 
 		if (!Utils.isEmpty(moduleDTO.getModuleName())) {

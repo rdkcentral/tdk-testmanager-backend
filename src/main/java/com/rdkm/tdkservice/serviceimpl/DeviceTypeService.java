@@ -103,6 +103,7 @@ public class DeviceTypeService implements IDeviceTypeService {
 	 */
 	@Override
 	public boolean createDeviceType(DeviceTypeCreateDTO deviceTypeDTO, boolean exceptionFlag) {
+		deploymentFlavorProvider.validateSupported(deviceTypeDTO.getDeviceTypeCategory());
 		LOGGER.info("Going to create DeviceType");
 		DeviceType deviceType = new DeviceType();
 		Category category = Category.getCategory(deviceTypeDTO.getDeviceTypeCategory());
@@ -204,10 +205,16 @@ public class DeviceTypeService implements IDeviceTypeService {
 	 */
 	@Override
 	public DeviceTypeDTO updateDeviceType(DeviceTypeDTO deviceTypeUpdateDTO) {
+		if (!Utils.isEmpty(deviceTypeUpdateDTO.getDeviceTypeCategory())) {
+			deploymentFlavorProvider.validateSupported(deviceTypeUpdateDTO.getDeviceTypeCategory());
+		}
 		Category category = Category.getCategory(deviceTypeUpdateDTO.getDeviceTypeCategory());
 		DeviceType deviceType = deviceTypeRepository.findById(deviceTypeUpdateDTO.getDeviceTypeId())
 				.orElseThrow(() -> new ResourceNotFoundException(Constants.DEVICE_TYPE_ID,
 						deviceTypeUpdateDTO.getDeviceTypeId().toString()));
+		if (deviceType.getCategory() != null) {
+			deploymentFlavorProvider.validateSupported(deviceType.getCategory().name());
+		}
 		if (!Utils.isEmpty(deviceTypeUpdateDTO.getDeviceTypeName())) {
 			DeviceType newDeviceType = deviceTypeRepository
 					.findByNameAndCategory(deviceTypeUpdateDTO.getDeviceTypeName(), category);

@@ -34,6 +34,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.rdkm.tdkservice.config.DeploymentFlavorProvider;
 import com.rdkm.tdkservice.controller.LoginController;
 import com.rdkm.tdkservice.dto.ChangePasswordRequestDTO;
 import com.rdkm.tdkservice.dto.UserCreateDTO;
@@ -86,6 +87,9 @@ public class UserService implements UserDetailsService {
 	@Autowired
 	CommonService commonService;
 
+	@Autowired
+	private DeploymentFlavorProvider deploymentFlavorProvider;
+
 	/**
 	 * This method is used to load a user by their username.
 	 *
@@ -123,6 +127,9 @@ public class UserService implements UserDetailsService {
 	}
 
 	private boolean createUserInternal(UserCreateDTO userRequest, boolean approvedByAdmin) {
+		if (!Utils.isEmpty(userRequest.getUserCategory())) {
+			deploymentFlavorProvider.validateSupported(userRequest.getUserCategory());
+		}
 		LOGGER.info("Going to create a new user");
 		// Check if the user already exists with the same username
 		if (userRepository.existsByUsername(userRequest.getUserName())) {
@@ -286,6 +293,9 @@ public class UserService implements UserDetailsService {
 	 */
 	public UserDTO updateUser(UserUpdateDTO updateUserRequest) {
 		LOGGER.info("Entered updateUser service");
+		if (!Utils.isEmpty(updateUserRequest.getUserCategory())) {
+			deploymentFlavorProvider.validateSupported(updateUserRequest.getUserCategory());
+		}
 
 		// Retrieve the user from the database
 		User user = userRepository.findById(updateUserRequest.getUserId()).orElseThrow(

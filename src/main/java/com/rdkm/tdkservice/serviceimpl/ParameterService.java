@@ -88,6 +88,7 @@ public class ParameterService implements IParameterService {
 	 */
 	@Override
 	public boolean createParameter(ParameterCreateDTO parameterCreateDTO) {
+		deploymentFlavorProvider.validateSupported(parameterCreateDTO.getParameterCategory());
 		LOGGER.info("Creating new parameter : {}", parameterCreateDTO);
 		Parameter parameter = new Parameter();
 		Category category = Category.getCategory(parameterCreateDTO.getParameterCategory());
@@ -125,6 +126,9 @@ public class ParameterService implements IParameterService {
 	@Override
 	@Transactional
 	public boolean updateParameter(ParameterDTO parameterDTO) {
+		if (!Utils.isEmpty(parameterDTO.getParameterCategory())) {
+			deploymentFlavorProvider.validateSupported(parameterDTO.getParameterCategory());
+		}
 		LOGGER.info("Updating parameter with ID: {}", parameterDTO.getId());
 
 		// Find existing parameter

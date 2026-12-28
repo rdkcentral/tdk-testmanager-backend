@@ -78,6 +78,7 @@ import com.rdkm.tdkservice.service.IExecutionAnalysisService;
 import com.rdkm.tdkservice.service.IScriptService;
 import com.rdkm.tdkservice.service.utilservices.CommonService;
 import com.rdkm.tdkservice.util.Constants;
+import com.rdkm.tdkservice.util.Utils;
 
 /**
  * ExecutionAnalysisService is a service implementation class that provides
@@ -930,6 +931,9 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public String createJiraTicket(TicketCreateDTO ticketCreateDTO) {
+		if (!Utils.isEmpty(ticketCreateDTO.getCategory())) {
+			deploymentFlavorProvider.validateSupported(ticketCreateDTO.getCategory());
+		}
 		LOGGER.info("Creating Jira ticket for ticket create DTO: {}", ticketCreateDTO);
 		StringBuilder responseString = new StringBuilder();
 
@@ -1145,6 +1149,9 @@ public class ExecutionAnalysisService implements IExecutionAnalysisService {
 	 */
 	@Override
 	public String updateJiraTicket(TicketUpdateDTO ticketUpdateDTO) {
+		if (!Utils.isEmpty(ticketUpdateDTO.getCategory())) {
+			deploymentFlavorProvider.validateSupported(ticketUpdateDTO.getCategory());
+		}
 		LOGGER.info("Updating Jira ticket for ticket update DTO: {}", ticketUpdateDTO);
 		StringBuilder responseString = new StringBuilder();
 		try {

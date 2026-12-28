@@ -76,6 +76,7 @@ public class FunctionService implements IFunctionService {
 	 */
 	@Override
 	public boolean createFunction(FunctionCreateDTO functionCreateDTO) {
+		deploymentFlavorProvider.validateSupported(functionCreateDTO.getFunctionCategory());
 
 		LOGGER.info("Creating new function: {}", functionCreateDTO);
 
@@ -114,6 +115,9 @@ public class FunctionService implements IFunctionService {
 	 */
 	@Override
 	public boolean updateFunction(FunctionDTO functionDTO) {
+		if (!Utils.isEmpty(functionDTO.getFunctionCategory())) {
+			deploymentFlavorProvider.validateSupported(functionDTO.getFunctionCategory());
+		}
 		LOGGER.info("Updating function: {}", functionDTO);
 		Function function = functionRepository.findById(functionDTO.getId()).orElse(null);
 		if (function == null) {

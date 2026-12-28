@@ -147,6 +147,7 @@ public class DeviceService implements IDeviceService {
 	 *         error message if unsuccessful.
 	 */
 	public boolean createDevice(DeviceCreateDTO deviceCreateDTO) {
+		deploymentFlavorProvider.validateSupported(deviceCreateDTO.getCategory());
 		LOGGER.info("Going to create Device");
 		// name,Ip and mac are unique fields
 		if (deviceRepository.existsByName(deviceCreateDTO.getDeviceName())) {
@@ -194,6 +195,12 @@ public class DeviceService implements IDeviceService {
 		LOGGER.info("Going to update Device with id: " + deviceUpdateDTO.getId());
 		Device device = deviceRepository.findById(deviceUpdateDTO.getId())
 				.orElseThrow(() -> new ResourceNotFoundException("Device Id", deviceUpdateDTO.getId().toString()));
+		if (!Utils.isEmpty(deviceUpdateDTO.getCategory())) {
+			deploymentFlavorProvider.validateSupported(deviceUpdateDTO.getCategory());
+		}
+		if (device.getCategory() != null) {
+			deploymentFlavorProvider.validateSupported(device.getCategory().name());
+		}
 		// Prevent update if device is IN_USE
 		if (device.getDeviceStatus() == DeviceStatus.IN_USE) {
 			throw new UserInputException("Device is in use, you can't update");
@@ -814,7 +821,7 @@ public class DeviceService implements IDeviceService {
 	 */
 	public List<DeviceStatusResponseDTO> getAllDeviceStatus(String category) {
 		LOGGER.debug("Fetching device statuses for category: " + category);
-		deploymentFlavorProvider.validateSupported(category);
+		//deploymentFlavorProvider.validateSupported(category);
 		return fetchDeviceStatuses(category);
 	}
 

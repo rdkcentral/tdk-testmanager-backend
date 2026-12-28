@@ -222,6 +222,7 @@ public class ScriptService implements IScriptService {
 			LOGGER.error("Module not found for the primitive test: " + primitiveTest.getName());
 			throw new TDKServiceException("Module not found for the primitive test: " + primitiveTest.getName());
 		}
+		deploymentFlavorProvider.validateSupported(module.getCategory() == null ? null : module.getCategory().name());
 		script.setModule(module);
 		// TODO: Need to implement later
 		// if (module.getExecutionTime() < script.getExecutionTimeOut()) {
@@ -289,6 +290,10 @@ public class ScriptService implements IScriptService {
 		// Check if the script ID is present in the database or not
 		Script script = scriptRepository.findById(scriptUpdateDTO.getId()).orElseThrow(
 				() -> new ResourceNotFoundException(Constants.SCRIPT_ID, scriptUpdateDTO.getId().toString()));
+		Module existingModule = script.getModule();
+		if (existingModule != null && existingModule.getCategory() != null) {
+			deploymentFlavorProvider.validateSupported(existingModule.getCategory().name());
+		}
 
 		String oldName = script.getName();
 		boolean hasEntityChanges = checkIfEntityChangesExist(scriptUpdateDTO, script);

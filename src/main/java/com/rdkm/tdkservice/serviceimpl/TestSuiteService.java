@@ -123,6 +123,7 @@ public class TestSuiteService implements ITestSuiteService {
 	 */
 	@Override
 	public boolean createTestSuite(TestSuiteCreateDTO testSuiteCreateDTO) {
+		deploymentFlavorProvider.validateSupported(testSuiteCreateDTO.getCategory());
 		LOGGER.info("Creating test suite" + testSuiteCreateDTO.getName());
 		TestSuite testSuite = new TestSuite();
 
@@ -176,6 +177,12 @@ public class TestSuiteService implements ITestSuiteService {
 		// Check if the script ID is present in the database or not
 		TestSuite testSuite = testSuiteRepository.findById(testSuiteDTO.getId())
 				.orElseThrow(() -> new ResourceNotFoundException(Constants.SCRIPT_ID, testSuiteDTO.getId().toString()));
+		if (!Utils.isEmpty(testSuiteDTO.getCategory())) {
+			deploymentFlavorProvider.validateSupported(testSuiteDTO.getCategory());
+		}
+		if (testSuite.getCategory() != null) {
+			deploymentFlavorProvider.validateSupported(testSuite.getCategory().name());
+		}
 
 		// TODO : Revisit this if test suite name can be changed or not
 		if (!Utils.isEmpty(testSuiteDTO.getName())) {
@@ -260,6 +267,7 @@ public class TestSuiteService implements ITestSuiteService {
 	 */
 	@Override
 	public boolean createCustomTestSuite(TestSuiteCustomDTO testSuiteCustomDTO) {
+		deploymentFlavorProvider.validateSupported(testSuiteCustomDTO.getCategory());
 		LOGGER.info("Creating custom test suite" + testSuiteCustomDTO.getTestSuiteName());
 
 		Category category = commonService.validateCategory(testSuiteCustomDTO.getCategory());

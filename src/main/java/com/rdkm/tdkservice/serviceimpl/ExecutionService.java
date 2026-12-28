@@ -180,6 +180,7 @@ public class ExecutionService implements IExecutionService {
 	 */
 	@Override
 	public ExecutionResponseDTO triggerExecution(ExecutionTriggerDTO executionTriggerDTO) {
+		deploymentFlavorProvider.validateSupported(executionTriggerDTO.getCategory());
 		LOGGER.info("Triggering execution with details: {}", executionTriggerDTO);
 		// Checks if the trigger request is valid
 		this.checkValidTriggerRequest(executionTriggerDTO);
@@ -2457,6 +2458,7 @@ public class ExecutionService implements IExecutionService {
 	 */
 	@Override
 	public List<ExecutionListDTO> getExecutionDetailsByFilter(ExecutionSearchFilterDTO searchFilterRequest) {
+		deploymentFlavorProvider.validateSupported(searchFilterRequest.getCategory());
 		LOGGER.info("Fetching execution details based on custom filter criteria");
 
 		List<Execution> filteredExecutionList = this.getFilteredExecutions(searchFilterRequest);
