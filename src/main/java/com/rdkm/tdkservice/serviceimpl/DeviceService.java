@@ -147,7 +147,7 @@ public class DeviceService implements IDeviceService {
 	 *         error message if unsuccessful.
 	 */
 	public boolean createDevice(DeviceCreateDTO deviceCreateDTO) {
-		deploymentFlavorProvider.validateSupported(deviceCreateDTO.getCategory());
+		//deploymentFlavorProvider.validateSupported(deviceCreateDTO.getCategory());
 		LOGGER.info("Going to create Device");
 		// name,Ip and mac are unique fields
 		if (deviceRepository.existsByName(deviceCreateDTO.getDeviceName())) {
