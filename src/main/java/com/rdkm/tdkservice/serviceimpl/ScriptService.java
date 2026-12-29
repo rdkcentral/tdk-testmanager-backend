@@ -1646,7 +1646,7 @@ public class ScriptService implements IScriptService {
 	 * @return - the list of script names
 	 */
 	public List<ScriptDetailsResponse> getListofScriptNamesByCategory(String category, boolean isThunderEnabled) {
-		deploymentFlavorProvider.validateSupported(category);
+		//deploymentFlavorProvider.validateSupported(category);
 		LOGGER.info("Fetching script names for category: {} with Thunder enabled: {}", category, isThunderEnabled);
 
 		if (!category.equalsIgnoreCase("RDKV") && !category.equalsIgnoreCase("RDKB")
