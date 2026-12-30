@@ -107,6 +107,7 @@ import com.rdkm.tdkservice.service.IAppUpgradeService;
 import com.rdkm.tdkservice.service.utilservices.CommonService;
 import com.rdkm.tdkservice.service.utilservices.ScriptExecutorService;
 import com.rdkm.tdkservice.util.Constants;
+import com.rdkm.tdkservice.util.Utils;
 
 /**
  * Service for implementing the methods related to app upgrade and data
@@ -1464,7 +1465,8 @@ public class AppUpgradeService implements IAppUpgradeService {
 
 		// Validate releaseTag: must start with TDK_M followed by 3 digits
 		// && !releaseTag.matches("^TDK_M\\d{3}$")
-		if (releaseTag == null || (!releaseTag.equalsIgnoreCase("develop"))) {
+		// || (!releaseTag.equalsIgnoreCase("develop"))
+		if (Utils.isEmpty(releaseTag)) {
 			LOGGER.error("Invalid release tag format: {}", releaseTag);
 			throw new UserInputException(
 					"Release tag must start with 'TDK_M' followed by a 3-digit number (e.g., TDK_M123)");
