@@ -180,7 +180,7 @@ public class ExecutionService implements IExecutionService {
 	 */
 	@Override
 	public ExecutionResponseDTO triggerExecution(ExecutionTriggerDTO executionTriggerDTO) {
-		deploymentFlavorProvider.validateSupported(executionTriggerDTO.getCategory());
+		//deploymentFlavorProvider.validateSupported(executionTriggerDTO.getCategory());
 		LOGGER.info("Triggering execution with details: {}", executionTriggerDTO);
 		// Checks if the trigger request is valid
 		this.checkValidTriggerRequest(executionTriggerDTO);
